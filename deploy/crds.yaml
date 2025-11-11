@@ -1,0 +1,9 @@
+# Karpenter Core CRDs
+# These are required for Karpenter to work
+# Download from: https://raw.githubusercontent.com/kubernetes-sigs/karpenter/v1.2.0/pkg/apis/crds/karpenter.sh_nodepools.yaml
+# and: https://raw.githubusercontent.com/kubernetes-sigs/karpenter/v1.2.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml
+
+# Note: You need to install Karpenter CRDs before deploying this provider
+# Run: kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/karpenter/v1.2.0/pkg/apis/crds/karpenter.sh_nodepools.yaml
+# Run: kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/karpenter/v1.2.0/pkg/apis/crds/karpenter.sh_nodeclaims.yaml
+

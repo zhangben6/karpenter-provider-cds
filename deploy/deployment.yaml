@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karpenter
+  namespace: karpenter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: karpenter
+  template:
+    metadata:
+      labels:
+        app: karpenter
+    spec:
+      serviceAccountName: karpenter
+      containers:
+      - name: controller
+        # Use your own image or build with: make image
+        image: ko.local/github.com/karpenter/karpenter-provider-cds/cmd/controller:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        # Required: Cluster identification
+        - name: CLUSTER_NAME
+          value: "my-cluster"  # TODO: Change to your cluster name
+        - name: CLUSTER_ID
+          value: "my-cluster-id"  # TODO: Change to your cluster ID
+        
+        # Required: CDS configuration
+        - name: CDS_ENDPOINT
+          value: "https://cds-api.example.com"  # TODO: Change to your CDS API endpoint
+        - name: CDS_REGION
+          value: "cn-hangzhou"  # TODO: Change to your region
+        
+        # ConfigMap configuration
+        - name: CONFIG_MAP_NAME
+          value: "karpenter-cds-config"
+        - name: CONFIG_MAP_NAMESPACE
+          value: "karpenter"
+        
+        # System configuration
+        - name: SYSTEM_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: KUBERNETES_MIN_VERSION
+          value: "v1.26.0"
+        - name: DISABLE_LEADER_ELECTION
+          value: "false"
+        - name: MEMORY_LIMIT
+          valueFrom:
+            resourceFieldRef:
+              containerName: controller
+              divisor: "0"
+              resource: limits.memory
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: metrics
+          containerPort: 8081
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 5
+

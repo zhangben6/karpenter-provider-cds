@@ -1,0 +1,40 @@
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  template:
+    spec:
+      # NodeClass is not used in CDS provider, configuration comes from ConfigMap
+      nodeClassRef: null
+      
+      # Requirements for the nodes
+      requirements:
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64"]
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: ["ecs.c7.large", "ecs.c7.xlarge", "ecs.c7.2xlarge"]
+        - key: topology.kubernetes.io/zone
+          operator: In
+          values: ["zone-a"]
+      
+      # Taints to apply to nodes
+      taints:
+        - key: node.kubernetes.io/not-ready
+          effect: NoSchedule
+      
+  # Limits for the NodePool
+  limits:
+    cpu: "100"
+    memory: "100Gi"
+  
+  # Disruption budget
+  disruption:
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: 30s
+
