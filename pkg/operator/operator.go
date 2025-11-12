@@ -20,6 +20,7 @@ import (
 	coreoperator "sigs.k8s.io/karpenter/pkg/operator"
 
 	"github.com/karpenter/karpenter-provider-cds/pkg/operator/options"
+	"github.com/karpenter/karpenter-provider-cds/pkg/providers/config"
 	"github.com/karpenter/karpenter-provider-cds/pkg/providers/instance"
 	"github.com/karpenter/karpenter-provider-cds/pkg/providers/instancetype"
 )
@@ -28,6 +29,7 @@ import (
 type Operator struct {
 	*coreoperator.Operator
 
+	ConfigProvider       config.Provider
 	InstanceProvider     instance.Provider
 	InstanceTypeProvider instancetype.Provider
 }
@@ -43,11 +45,13 @@ func NewOperator(operator *coreoperator.Operator) (context.Context, *Operator) {
 	cdsClient := NewCDSClient(ctx)
 
 	// Create providers
+	configProvider := config.NewProvider(operator.GetClient())
 	instanceProvider := instance.NewProvider(cdsClient)
 	instanceTypeProvider := instancetype.NewProvider()
 
 	return ctx, &Operator{
 		Operator:             operator,
+		ConfigProvider:       configProvider,
 		InstanceProvider:     instanceProvider,
 		InstanceTypeProvider: instanceTypeProvider,
 	}

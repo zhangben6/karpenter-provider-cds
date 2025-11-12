@@ -29,9 +29,6 @@ import (
 
 // Config represents the configuration stored in ConfigMap
 type Config struct {
-	// SecurityGroupID is the security group to use for instances
-	SecurityGroupID string `json:"securityGroupId"`
-
 	// SubnetID is the subnet to use for instances
 	SubnetID string `json:"subnetId"`
 

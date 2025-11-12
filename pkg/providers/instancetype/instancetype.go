@@ -65,7 +65,7 @@ func getStaticInstanceTypes() []*cloudprovider.InstanceType {
 				scheduling.NewRequirement(corev1.LabelArchStable, corev1.NodeSelectorOpIn, "amd64"),
 				scheduling.NewRequirement(corev1.LabelOSStable, corev1.NodeSelectorOpIn, "linux"),
 			),
-			Offerings: []cloudprovider.Offering{
+			Offerings: cloudprovider.Offerings{
 				{
 					Requirements: scheduling.NewRequirements(
 						scheduling.NewRequirement(corev1.LabelTopologyZone, corev1.NodeSelectorOpIn, "zone-a"),
@@ -93,7 +93,7 @@ func getStaticInstanceTypes() []*cloudprovider.InstanceType {
 				scheduling.NewRequirement(corev1.LabelArchStable, corev1.NodeSelectorOpIn, "amd64"),
 				scheduling.NewRequirement(corev1.LabelOSStable, corev1.NodeSelectorOpIn, "linux"),
 			),
-			Offerings: []cloudprovider.Offering{
+			Offerings: cloudprovider.Offerings{
 				{
 					Requirements: scheduling.NewRequirements(
 						scheduling.NewRequirement(corev1.LabelTopologyZone, corev1.NodeSelectorOpIn, "zone-a"),
@@ -121,7 +121,7 @@ func getStaticInstanceTypes() []*cloudprovider.InstanceType {
 				scheduling.NewRequirement(corev1.LabelArchStable, corev1.NodeSelectorOpIn, "amd64"),
 				scheduling.NewRequirement(corev1.LabelOSStable, corev1.NodeSelectorOpIn, "linux"),
 			),
-			Offerings: []cloudprovider.Offering{
+			Offerings: cloudprovider.Offerings{
 				{
 					Requirements: scheduling.NewRequirements(
 						scheduling.NewRequirement(corev1.LabelTopologyZone, corev1.NodeSelectorOpIn, "zone-a"),

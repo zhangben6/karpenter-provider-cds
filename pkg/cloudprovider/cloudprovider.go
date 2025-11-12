@@ -31,6 +31,7 @@ import (
 	"sigs.k8s.io/karpenter/pkg/events"
 	"sigs.k8s.io/karpenter/pkg/scheduling"
 
+	"github.com/karpenter/karpenter-provider-cds/pkg/providers/config"
 	"github.com/karpenter/karpenter-provider-cds/pkg/providers/instance"
 	"github.com/karpenter/karpenter-provider-cds/pkg/providers/instancetype"
 )
@@ -44,6 +45,7 @@ type CloudProvider struct {
 	kubeClient client.Client
 	recorder   events.Recorder
 
+	configProvider       config.Provider
 	instanceProvider     instance.Provider
 	instanceTypeProvider instancetype.Provider
 }
@@ -52,12 +54,14 @@ type CloudProvider struct {
 func New(
 	kubeClient client.Client,
 	recorder events.Recorder,
+	configProvider config.Provider,
 	instanceProvider instance.Provider,
 	instanceTypeProvider instancetype.Provider,
 ) *CloudProvider {
 	return &CloudProvider{
 		kubeClient:           kubeClient,
 		recorder:             recorder,
+		configProvider:       configProvider,
 		instanceProvider:     instanceProvider,
 		instanceTypeProvider: instanceTypeProvider,
 	}
@@ -67,6 +71,14 @@ func New(
 func (c *CloudProvider) Create(ctx context.Context, nodeClaim *karpv1.NodeClaim) (*karpv1.NodeClaim, error) {
 	logger := log.FromContext(ctx)
 	logger.Info("Creating instance for NodeClaim", "nodeClaim", nodeClaim.Name)
+
+	// Get configuration from ConfigMap
+	cfg, err := c.configProvider.GetConfig(ctx)
+	if err != nil {
+		logger.Error(err, "Failed to get configuration from ConfigMap")
+		return nil, fmt.Errorf("getting config from ConfigMap: %w", err)
+	}
+	logger.Info("Loaded configuration from ConfigMap", "subnetId", cfg.SubnetID, "imageId", cfg.ImageID)
 
 	// Get available instance types
 	instanceTypes, err := c.instanceTypeProvider.List(ctx)

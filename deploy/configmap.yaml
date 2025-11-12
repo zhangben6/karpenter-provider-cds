@@ -8,9 +8,6 @@ data:
     # CDS Provider Configuration
     # Update these values according to your CDS environment
     
-    # Security group ID for instances
-    securityGroupId: "sg-xxxxx"
-    
     # Subnet ID for instances
     subnetId: "subnet-xxxxx"
     

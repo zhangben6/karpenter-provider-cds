@@ -36,6 +36,7 @@ func main() {
 	cdsCloudProvider := cloudprovider.New(
 		op.GetClient(),
 		op.EventRecorder,
+		op.ConfigProvider,
 		op.InstanceProvider,
 		op.InstanceTypeProvider,
 	)
